@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -52,8 +52,8 @@ def parse_timestamp(value: Any) -> datetime | None:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _clean_str(value: Any, default: str) -> str:
@@ -155,5 +155,5 @@ def read_traces_dir(traces_dir: str | Path) -> TraceReadResult:
 
 def sort_traces(traces: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Traces oldest-first; unparseable timestamps sort first (epoch)."""
-    epoch = datetime.min.replace(tzinfo=timezone.utc)
+    epoch = datetime.min.replace(tzinfo=UTC)
     return sorted(traces, key=lambda t: parse_timestamp(t.get("timestamp")) or epoch)

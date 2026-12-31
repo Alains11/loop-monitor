@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,12 +7,12 @@ name = "loop-monitor"
 version = "0.1.0"
 description = "Single dashboard for The Loop suite: Operate / Verify / Improve & Govern traces and model registry"
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
+requires-python = ">=3.12"
+license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["ruff>=0.6.0", "mypy>=1.11.0", "pytest>=8.0"]
+dev = ["ruff>=0.8", "mypy>=1.14", "pytest>=8.3"]
 
 [project.scripts]
 loop-monitor = "loop_monitor.cli:main"
@@ -26,13 +26,13 @@ addopts = "-v"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

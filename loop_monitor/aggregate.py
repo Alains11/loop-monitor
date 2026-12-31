@@ -7,7 +7,7 @@ and the owner chat, so what you see is exactly what chat answers from.
 from __future__ import annotations
 
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -55,7 +55,7 @@ def build_snapshot(
     findings = [t for t in ordered if t["event"] == FINDING_EVENT]
     audit = [t for t in ordered if t["event"] in AUDIT_EVENTS or t["pillar"] == "govern"]
     return {
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "demo": demo,
         "total_traces": len(ordered),
         "skipped_lines": skipped_lines,
@@ -76,7 +76,7 @@ def build_snapshot(
 
 def demo_traces(now: datetime | None = None) -> list[dict[str, Any]]:
     """Built-in demo traces so a fresh install shows the shape of The Loop."""
-    base = now or datetime.now(timezone.utc)
+    base = now or datetime.now(UTC)
 
     def trace(
         minutes_ago: int,
