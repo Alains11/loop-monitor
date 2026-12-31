@@ -36,6 +36,46 @@ loop-monitor serve --traces-dir ./traces \
 
 Reading is tolerant by design: malformed lines are skipped and counted, missing fields get defaults, unknown pillars still show up. A dashboard must never go blank because one repo wrote a sloppy line. With no trace files at all, it renders clearly-flagged demo data so the shape of The Loop is visible on a fresh install.
 
+## End-to-end demo
+
+One chain, five traces, a single `trace_id` threaded throughout:
+
+```text
+Verify   finding.reported   QA finding (payload contains PII)
+Govern   traces.ingested    payload PII-scrubbed before storage
+Govern   eval.gate_passed   candidate clears the eval gate
+Govern   model.promoted     promoted in the registry ledger
+Operate  action.completed   agent acts using the promoted model
+```
+
+```bash
+python examples/e2e_demo.py --out /tmp/loop-demo
+loop-monitor serve --traces-dir /tmp/loop-demo --registry /tmp/loop-demo/registry.json
+```
+
+The demo writes `traces.jsonl` + `registry.json`, then reads them back
+through the monitor's own snapshot path and asserts every pillar is
+present and the promoted model is active — it proves the loop, not just
+the files.
+
+## Daily trace flow
+
+`scripts/daily_traces.py` appends one dated chain per day for cron, so the
+dashboard shows live traces instead of demo fallback:
+
+```bash
+python scripts/daily_traces.py --traces-dir ./traces
+# cron, daily 06:00:
+# 0 6 * * * cd /path/to/loop-monitor && python scripts/daily_traces.py --traces-dir ./traces
+loop-monitor serve --traces-dir ./traces --registry ./traces/registry.json
+```
+
+Each run appends to `traces/YYYY-MM-DD.jsonl` (searched recursively by the
+monitor) and refreshes `traces/registry.json`. It is idempotent per day —
+the `daily-YYYYMMDD` trace_id is appended once, so a cron retry never
+duplicates the chain. Swap the demo chain for real agent runs by having
+each suite repo append its own traces to the same directory.
+
 ## Registry
 
 `--registry` accepts the on-disk ledger JSON from `ai-model-retrain-pipeline`, or its loopback API (`/api/registry/active`, `/api/registry/models`). Sensitive fields (adapter paths, dataset hashes, hyperparameters) are stripped before display. Unreadable/missing registry falls back to labelled demo data with the reason shown.
