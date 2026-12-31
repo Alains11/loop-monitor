@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,7 +12,7 @@ license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["ruff>=0.8", "mypy>=1.14", "pytest>=8.3"]
+dev = ["ruff>=0.6.0", "mypy>=1.11.0", "pytest>=8.0"]
 
 [project.scripts]
 loop-monitor = "loop_monitor.cli:main"
