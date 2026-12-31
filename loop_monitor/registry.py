@@ -26,7 +26,7 @@ __all__ = [
 USING_LOOP_CORE = False
 if _os.environ.get("LOOP_USE_CORE") == "1":
     try:
-        from loop_core.registry import (  # noqa: F401
+        from loop_core.registry import (  # noqa: F401  # type: ignore[no-redef]
             DEMO_ACTIVE_MODEL,
             SENSITIVE_FIELDS,
             load_registry,
