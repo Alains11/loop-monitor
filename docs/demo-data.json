@@ -1,0 +1,365 @@
+{
+  "demo": true,
+  "generated_at": "2026-12-31T12:00:00Z",
+  "registry": {
+    "active_model": {
+      "backend": "ollama",
+      "base_model": "llama3.2:3b",
+      "created_at": "2026-12-31T12:00:03Z",
+      "eval_metrics": {
+        "score": 0.92
+      },
+      "status": "promoted",
+      "version": "loop-demo-v1"
+    },
+    "active_version": "loop-demo-v1",
+    "error": null,
+    "history": [
+      {
+        "action": "promote",
+        "trace_id": "loop-demo",
+        "version": "loop-demo-v1"
+      }
+    ],
+    "models": [
+      {
+        "backend": "ollama",
+        "base_model": "llama3.2:3b",
+        "created_at": "2026-12-31T12:00:03Z",
+        "eval_metrics": {
+          "score": 0.92
+        },
+        "status": "promoted",
+        "version": "loop-demo-v1"
+      }
+    ],
+    "source": "demo"
+  },
+  "snapshot": {
+    "audit_events": [
+      {
+        "event": "model.promoted",
+        "payload": {
+          "base_model": "llama3.2:3b",
+          "score": 0.92,
+          "version": "loop-demo-v1"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:03Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "eval.gate_passed",
+        "payload": {
+          "base_model": "llama3.2:3b",
+          "score": 0.92,
+          "threshold": 0.85,
+          "version": "loop-demo-v1"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:02Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "traces.ingested",
+        "payload": {
+          "pii_redactions": 3,
+          "scrubbed_finding": {
+            "category": "accessibility",
+            "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+            "title": "Missing alt text on hero image",
+            "url": "https://example.com/"
+          },
+          "source_event": "finding.reported",
+          "source_repo": "ai-qa-website-tester"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:01Z",
+        "trace_id": "loop-demo"
+      }
+    ],
+    "audit_total": 3,
+    "by_event": {
+      "action.completed": 1,
+      "eval.gate_passed": 1,
+      "finding.reported": 1,
+      "model.promoted": 1,
+      "traces.ingested": 1
+    },
+    "by_pillar": {
+      "govern": 3,
+      "operate": 1,
+      "verify": 1
+    },
+    "by_repo": {
+      "ai-email-admin-agent": 1,
+      "ai-model-retrain-pipeline": 3,
+      "ai-qa-website-tester": 1
+    },
+    "by_severity": {
+      "critical": 0,
+      "debug": 0,
+      "error": 0,
+      "info": 4,
+      "warning": 1
+    },
+    "demo": true,
+    "files": [],
+    "findings": [
+      {
+        "event": "finding.reported",
+        "payload": {
+          "category": "accessibility",
+          "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+          "title": "Missing alt text on hero image",
+          "url": "https://example.com/"
+        },
+        "pillar": "verify",
+        "repo": "ai-qa-website-tester",
+        "severity": "warning",
+        "timestamp": "2026-12-31T12:00:00Z",
+        "trace_id": "loop-demo"
+      }
+    ],
+    "findings_total": 1,
+    "generated_at": "2026-12-31T12:00:00Z",
+    "latest_per_repo": {
+      "ai-email-admin-agent": {
+        "event": "action.completed",
+        "payload": {
+          "action": "inbox.triaged",
+          "base_model": "llama3.2:3b",
+          "drafts_created": 3,
+          "model_version": "loop-demo-v1"
+        },
+        "pillar": "operate",
+        "repo": "ai-email-admin-agent",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:04Z",
+        "trace_id": "loop-demo"
+      },
+      "ai-model-retrain-pipeline": {
+        "event": "model.promoted",
+        "payload": {
+          "base_model": "llama3.2:3b",
+          "score": 0.92,
+          "version": "loop-demo-v1"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:03Z",
+        "trace_id": "loop-demo"
+      },
+      "ai-qa-website-tester": {
+        "event": "finding.reported",
+        "payload": {
+          "category": "accessibility",
+          "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+          "title": "Missing alt text on hero image",
+          "url": "https://example.com/"
+        },
+        "pillar": "verify",
+        "repo": "ai-qa-website-tester",
+        "severity": "warning",
+        "timestamp": "2026-12-31T12:00:00Z",
+        "trace_id": "loop-demo"
+      }
+    },
+    "recent": [
+      {
+        "event": "action.completed",
+        "payload": {
+          "action": "inbox.triaged",
+          "base_model": "llama3.2:3b",
+          "drafts_created": 3,
+          "model_version": "loop-demo-v1"
+        },
+        "pillar": "operate",
+        "repo": "ai-email-admin-agent",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:04Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "model.promoted",
+        "payload": {
+          "base_model": "llama3.2:3b",
+          "score": 0.92,
+          "version": "loop-demo-v1"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:03Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "eval.gate_passed",
+        "payload": {
+          "base_model": "llama3.2:3b",
+          "score": 0.92,
+          "threshold": 0.85,
+          "version": "loop-demo-v1"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:02Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "traces.ingested",
+        "payload": {
+          "pii_redactions": 3,
+          "scrubbed_finding": {
+            "category": "accessibility",
+            "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+            "title": "Missing alt text on hero image",
+            "url": "https://example.com/"
+          },
+          "source_event": "finding.reported",
+          "source_repo": "ai-qa-website-tester"
+        },
+        "pillar": "govern",
+        "repo": "ai-model-retrain-pipeline",
+        "severity": "info",
+        "timestamp": "2026-12-31T12:00:01Z",
+        "trace_id": "loop-demo"
+      },
+      {
+        "event": "finding.reported",
+        "payload": {
+          "category": "accessibility",
+          "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+          "title": "Missing alt text on hero image",
+          "url": "https://example.com/"
+        },
+        "pillar": "verify",
+        "repo": "ai-qa-website-tester",
+        "severity": "warning",
+        "timestamp": "2026-12-31T12:00:00Z",
+        "trace_id": "loop-demo"
+      }
+    ],
+    "registry": {
+      "active_model": {
+        "backend": "ollama",
+        "base_model": "llama3.2:3b",
+        "created_at": "2026-12-31T12:00:03Z",
+        "eval_metrics": {
+          "score": 0.92
+        },
+        "status": "promoted",
+        "version": "loop-demo-v1"
+      },
+      "active_version": "loop-demo-v1",
+      "error": null,
+      "history": [
+        {
+          "action": "promote",
+          "trace_id": "loop-demo",
+          "version": "loop-demo-v1"
+        }
+      ],
+      "models": [
+        {
+          "backend": "ollama",
+          "base_model": "llama3.2:3b",
+          "created_at": "2026-12-31T12:00:03Z",
+          "eval_metrics": {
+            "score": 0.92
+          },
+          "status": "promoted",
+          "version": "loop-demo-v1"
+        }
+      ],
+      "source": "demo"
+    },
+    "skipped_lines": 0,
+    "total_traces": 5
+  },
+  "trace_id": "loop-demo",
+  "traces": [
+    {
+      "event": "finding.reported",
+      "payload": {
+        "category": "accessibility",
+        "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+        "title": "Missing alt text on hero image",
+        "url": "https://example.com/"
+      },
+      "pillar": "verify",
+      "repo": "ai-qa-website-tester",
+      "severity": "warning",
+      "timestamp": "2026-12-31T12:00:00Z",
+      "trace_id": "loop-demo"
+    },
+    {
+      "event": "traces.ingested",
+      "payload": {
+        "pii_redactions": 3,
+        "scrubbed_finding": {
+          "category": "accessibility",
+          "detail": "Reported by [EMAIL] [PHONE]); account SSN on file [SSN] must never reach training data.",
+          "title": "Missing alt text on hero image",
+          "url": "https://example.com/"
+        },
+        "source_event": "finding.reported",
+        "source_repo": "ai-qa-website-tester"
+      },
+      "pillar": "govern",
+      "repo": "ai-model-retrain-pipeline",
+      "severity": "info",
+      "timestamp": "2026-12-31T12:00:01Z",
+      "trace_id": "loop-demo"
+    },
+    {
+      "event": "eval.gate_passed",
+      "payload": {
+        "base_model": "llama3.2:3b",
+        "score": 0.92,
+        "threshold": 0.85,
+        "version": "loop-demo-v1"
+      },
+      "pillar": "govern",
+      "repo": "ai-model-retrain-pipeline",
+      "severity": "info",
+      "timestamp": "2026-12-31T12:00:02Z",
+      "trace_id": "loop-demo"
+    },
+    {
+      "event": "model.promoted",
+      "payload": {
+        "base_model": "llama3.2:3b",
+        "score": 0.92,
+        "version": "loop-demo-v1"
+      },
+      "pillar": "govern",
+      "repo": "ai-model-retrain-pipeline",
+      "severity": "info",
+      "timestamp": "2026-12-31T12:00:03Z",
+      "trace_id": "loop-demo"
+    },
+    {
+      "event": "action.completed",
+      "payload": {
+        "action": "inbox.triaged",
+        "base_model": "llama3.2:3b",
+        "drafts_created": 3,
+        "model_version": "loop-demo-v1"
+      },
+      "pillar": "operate",
+      "repo": "ai-email-admin-agent",
+      "severity": "info",
+      "timestamp": "2026-12-31T12:00:04Z",
+      "trace_id": "loop-demo"
+    }
+  ]
+}

@@ -5,9 +5,13 @@ panels, severity counts, recent traces, findings, audit events, and the
 registry's active model. Demo data renders (clearly flagged) when no
 trace files exist yet.
 
-Owner chat (``POST /api/chat``) is loopback-only: non-loopback clients
-get 403 even if the server was bound wider. ``GET /api/snapshot`` returns
-the same snapshot as JSON.
+Owner chat (``POST /api/chat``) is loopback-only when no users are
+configured: non-loopback clients get 403 even if the server was bound
+wider. With users configured (see ``loop_monitor.auth``) dashboard/API
+require a bearer token, chat needs editor+, and ``GET /api/billing``
+(owner-only with auth, loopback-only without) reports usage vs plan.
+``GET /api/snapshot`` returns the same snapshot as JSON; ``GET
+/api/health`` is an open liveness check.
 """
 
 from __future__ import annotations
@@ -19,8 +23,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-from loop_monitor.aggregate import collect_snapshot
+from loop_monitor.aggregate import collect_snapshot, demo_traces
+from loop_monitor.auth import UserStore, check_access, load_user_store, resolve_users_file
+from loop_monitor.billing import billing_status, get_plan
 from loop_monitor.chat import answer_question
+from loop_monitor.traces import read_traces_dir
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8090
@@ -146,8 +153,13 @@ source: {_esc(registry.get("source", "unknown"))} · {len(registry.get("models")
 const log=document.getElementById('chat-log'),input=document.getElementById('chat-input');
 function add(text){{const d=document.createElement('div');d.textContent=text;log.appendChild(d);}}
 async function ask(){{const q=input.value.trim();if(!q)return;add('You: '+q);input.value='';
-try{{const r=await fetch('/api/chat',{{method:'POST',headers:{{'Content-Type':'application/json'}},
+const headers={{'Content-Type':'application/json'}};
+const token=localStorage.getItem('loop-token');
+if(token)headers['Authorization']='Bearer '+token;
+try{{const r=await fetch('/api/chat',{{method:'POST',headers:headers,
 body:JSON.stringify({{question:q}})}});const data=await r.json();
+if(r.status===401||r.status===403){{const t=prompt('Loop user token (editor or owner):');
+if(t){{localStorage.setItem('loop-token',t);add('Monitor: token saved — ask again.');}}}}
 add('Monitor: '+(data.answer||data.error||'no answer'));}}
 catch(e){{add('Monitor: request failed');}}}}
 document.getElementById('chat-send').addEventListener('click',ask);
@@ -159,8 +171,29 @@ input.addEventListener('keydown',e=>{{if(e.key==='Enter')ask();}});
 def make_handler(
     traces_dir: str | Path | None = None,
     registry_source: str | Path | None = None,
+    users_file: str | Path | None = None,
+    user_store: UserStore | None = None,
+    plan: str | None = None,
 ) -> type[BaseHTTPRequestHandler]:
-    """Build a request handler bound to the given trace/registry sources."""
+    """Build a request handler bound to the given sources.
+
+    Auth: ``user_store`` wins; else the store at ``users_file`` (or
+    ``LOOP_USERS_FILE``) is re-read per request so CLI add/remove takes
+    effect without a restart. No users configured = original loopback
+    behaviour (see ``loop_monitor.auth``).
+    """
+    resolved_users_file = resolve_users_file(users_file) if user_store is None else None
+
+    def current_store() -> UserStore:
+        if user_store is not None:
+            return user_store
+        return load_user_store(resolved_users_file)
+
+    def current_traces() -> list[dict[str, Any]]:
+        if traces_dir is None:
+            return demo_traces()
+        result = read_traces_dir(traces_dir)
+        return result.traces or demo_traces()
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -176,16 +209,60 @@ def make_handler(
         def _send_json(self, status: HTTPStatus, payload: dict[str, Any]) -> None:
             self._send(status, json.dumps(payload).encode("utf-8"), "application/json")
 
+        def _authorize(self, permission: str) -> UserStore | None:
+            """Store when access is allowed; sends 401/403/500 and returns None."""
+            try:
+                store = current_store()
+            except ValueError as exc:  # corrupt users file: fail closed
+                self._send_json(
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": f"auth misconfigured: {exc}"},
+                )
+                return None
+            result = check_access(
+                store,
+                self.headers,
+                permission,
+                is_loopback=is_loopback_client(self.client_address),
+            )
+            if result.allowed:
+                return store
+            body = json.dumps({"error": result.error}).encode("utf-8")
+            self.send_response(result.status)
+            self.send_header("Content-Type", "application/json")
+            if result.status == 401:
+                self.send_header("WWW-Authenticate", "Bearer")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return None
+
         def do_GET(self) -> None:  # noqa: N802
             route = self.path.split("?", 1)[0]
-            if route == "/":
+            if route == "/api/health":
+                self._send_json(HTTPStatus.OK, {"status": "ok"})
+            elif route == "/":
+                if self._authorize("read") is None:
+                    return
                 snapshot = collect_snapshot(traces_dir, registry_source)
                 page = render_dashboard(snapshot).encode("utf-8")
                 self._send(HTTPStatus.OK, page, "text/html; charset=utf-8")
             elif route == "/api/snapshot":
+                if self._authorize("read") is None:
+                    return
                 self._send_json(HTTPStatus.OK, collect_snapshot(traces_dir, registry_source))
-            elif route == "/api/health":
-                self._send_json(HTTPStatus.OK, {"status": "ok"})
+            elif route == "/api/billing":
+                store = self._authorize("billing")
+                if store is None:
+                    return
+                try:
+                    status = billing_status(
+                        current_traces(), get_plan(plan), users=len(store.users)
+                    )
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                    return
+                self._send_json(HTTPStatus.OK, status)
             else:
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found", "path": route})
 
@@ -194,13 +271,9 @@ def make_handler(
             if route != "/api/chat":
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found", "path": route})
                 return
-            # Owner-only: chat answers from the snapshot, loopback only,
-            # even if the dashboard itself was bound to a wider host.
-            if not is_loopback_client(self.client_address):
-                self._send_json(
-                    HTTPStatus.FORBIDDEN,
-                    {"error": "forbidden: chat is available to the owner on loopback only"},
-                )
+            # No users: loopback-only owner chat. Users configured:
+            # editor+ token required (viewer gets 403).
+            if self._authorize("chat") is None:
                 return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -235,9 +308,12 @@ def serve(
     registry_source: str | Path | None = None,
     host: str = DEFAULT_HOST,
     port: int = DEFAULT_PORT,
+    users_file: str | Path | None = None,
+    plan: str | None = None,
 ) -> None:
     """Serve the dashboard until interrupted (blocking)."""
-    server = ThreadingHTTPServer((host, port), make_handler(traces_dir, registry_source))
+    handler = make_handler(traces_dir, registry_source, users_file=users_file, plan=plan)
+    server = ThreadingHTTPServer((host, port), handler)
     print(f"The Loop monitor on http://{host}:{port} (Ctrl+C to stop)")
     try:
         server.serve_forever()
